@@ -37,6 +37,19 @@
   }
   @media (min-width:520px){ #stage{height:min(100dvh,900px);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.45)} }
   #book{position:absolute;inset:0}
+
+  /* ---------- COMPUTADOR: livro aberto com duas páginas ---------- */
+  html.desktop,html.desktop body{background:radial-gradient(ellipse at 50% 45%,#f3eee4 0%,#ddd5c4 65%,#cbc1ad 100%)}
+  body.desktop #stage{max-width:none;max-height:none;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+  body.desktop #stage{transition:transform 1s cubic-bezier(.45,.05,.25,1)}
+  body.desktop #stage.closed{transform:translateX(-25%)}   /* livro fechado fica centralizado */
+  body.desktop #envelope{left:50%;box-shadow:0 20px 50px rgba(60,45,20,.3)}
+  body.desktop .page{box-shadow:inset 0 0 0 1px rgba(90,80,60,.06)}
+  body.desktop .modal{position:fixed}
+  body.desktop .modal .panel{max-width:470px}
+  body.desktop .hint{bottom:-2.4rem;right:50%;transform:translateX(50%);animation:none;background:rgba(60,64,40,.45)}
+  body.desktop .dots{bottom:-1rem}
+  body.desktop #music{position:fixed}
   .page{overflow:hidden;background:var(--paper)}
   .page .scene{position:absolute;inset:0;background:var(--paper) center/cover no-repeat}
   canvas.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -564,7 +577,7 @@ function paintOlive(ctx,w,h,R){
 }
 
 function paint(canvas,kind){
-  const r=$("stage").getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+  const r={width:PW,height:PH}, dpr=Math.min(2,window.devicePixelRatio||1);
   const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
   if(!w||!h)return;
   canvas.width=w;canvas.height=h;
@@ -601,27 +614,52 @@ function paintAll(){
   $("emboss").innerHTML=s;
 })();
 
+/* ---------- LAYOUT: celular (1 página) ou computador (livro aberto, 2 páginas) ---------- */
+const MQ=matchMedia("(min-width: 900px) and (min-aspect-ratio: 1/1)");
+const DESKTOP=MQ.matches;
+let PW,PH;
+(function layout(){
+  const st=$("stage");
+  if(DESKTOP){
+    const ratio=.62;                       // largura/altura de cada página
+    PH=Math.round(Math.min(innerHeight*.86,920));PW=Math.round(PH*ratio);
+    if(PW*2>innerWidth*.94){PW=Math.floor(innerWidth*.47);PH=Math.round(PW/ratio)}
+    st.style.width=PW*2+"px";st.style.height=PH+"px";
+    document.documentElement.classList.add("desktop");document.body.classList.add("desktop");
+    $("hint").textContent="Clique ou arraste a página ›";
+  }else{
+    const r=st.getBoundingClientRect();PW=Math.round(r.width);PH=Math.round(r.height);
+  }
+})();
+/* ao trocar entre celular e computador (ou redimensionar no computador), recarrega o layout */
+MQ.addEventListener("change",()=>location.reload());
+
 /* ---------- LIVRO (virada de página realista com StPageFlip) ---------- */
 const NPAGES=document.querySelectorAll("#book .page").length;
 let cur=0, opened=false, pf=null;
 $("dots").innerHTML=Array.from({length:NPAGES},()=>"<i></i>").join("");
 function ui(){
-  [...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===cur));
-  $("hint").classList.toggle("show",opened&&cur<NPAGES-1);
+  [...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===cur||(DESKTOP&&cur>0&&i===cur+1)));
+  $("hint").classList.toggle("show",opened&&cur<NPAGES-(DESKTOP?2:1));
   $("dots").classList.toggle("show",opened);
+  if(DESKTOP)$("stage").classList.toggle("closed",cur===0);
 }
 function initBook(){
-  const r=$("stage").getBoundingClientRect();
   pf=new St.PageFlip($("book"),{
-    width:Math.round(r.width),height:Math.round(r.height),size:"stretch",
-    minWidth:240,maxWidth:1000,minHeight:360,maxHeight:2000,
-    usePortrait:true,showCover:false,autoSize:true,
+    ...(DESKTOP
+      /* computador: livro aberto; a capa abre sozinha à direita e depois as páginas viram em pares */
+      ?{width:PW,height:PH,size:"fixed",usePortrait:false,showCover:true}
+      /* celular: uma página por vez ocupando a tela */
+      :{width:PW,height:PH,size:"stretch",minWidth:240,maxWidth:1000,minHeight:360,maxHeight:2000,usePortrait:true,showCover:false}),
+    autoSize:true,
     drawShadow:true,maxShadowOpacity:.55,flippingTime:1100,
     mobileScrollSupport:false,swipeDistance:20,showPageCorners:true,
     flipThreshold:.15 /* basta arrastar 15% da largura para a página virar */
   });
   pf.loadFromHTML(document.querySelectorAll("#book .page"));
   pf.on("flip",e=>{cur=e.data;ui()});
+  /* no computador, o livro desliza para o centro assim que a capa começa a abrir */
+  pf.on("changeState",e=>{if(DESKTOP&&cur===0&&(e.data==="flipping"||e.data==="user_fold"))$("stage").classList.remove("closed")});
 }
 /* toque em botões dentro da página não vira a página */
 ["mousedown","touchstart"].forEach(t=>$("book").addEventListener(t,e=>{
@@ -635,7 +673,7 @@ $("book").addEventListener("touchend",e=>{
   if(Date.now()-q.t>240||Math.hypot(t.clientX-q.x,t.clientY-q.y)>10)return;
   if(e.target.closest("button,a,input,select"))return;
   const r=$("stage").getBoundingClientRect();
-  go(t.clientX-r.left<r.width*.3?-1:1);
+  go(t.clientX-r.left<r.width*(DESKTOP?.5:.3)?-1:1);
 });
 function go(dir){if(opened&&pf)dir>0?pf.flipNext("bottom"):pf.flipPrev("bottom")}
 function restart(){if(pf){pf.turnToPage(0);cur=0;ui()}}
@@ -678,7 +716,11 @@ $("rsvpForm").addEventListener("submit",e=>{
 
 /* pinta após carregar as fontes; repinta ao redimensionar */
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{paintAll();initBook();ui()});
-let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>paint(document.querySelector("#envelope canvas"),"heart"),200)});
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{
+  if(DESKTOP){location.reload();return}   // no computador o livro tem tamanho fixo: recalcula
+  const r=$("stage").getBoundingClientRect();PW=Math.round(r.width);PH=Math.round(r.height);
+  paint(document.querySelector("#envelope canvas"),"heart");
+},300)});
 ui();
 </script>
 </body>
