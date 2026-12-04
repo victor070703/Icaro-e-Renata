@@ -166,6 +166,8 @@
   .para small{display:block;font-family:"Cinzel",serif;font-size:.58rem;letter-spacing:.2em;color:var(--soft)}
   .para span{font-family:"Mrs Saint Delafield",cursive;font-size:2rem;line-height:1.1}
   #envelope.open .para{opacity:0}
+  .rsvp-para{font-family:"Mrs Saint Delafield",cursive;font-size:3.2rem;line-height:1;text-align:center}
+  .form [hidden]{display:none}
   .rsvp-ok{font-size:1.2rem;margin-top:1rem;display:none}
   .tap-hand{position:absolute;left:calc(50% + 40px);top:calc(94% + 20px);font-size:1.4rem;z-index:2;animation:tap 1.6s ease-in-out infinite;opacity:.85}
   @keyframes tap{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,-6px)}}
@@ -217,9 +219,6 @@
   .btn{display:inline-block;margin-top:1rem;padding:.85rem 1.6rem;border:1px solid #f5f1e6;color:#f5f1e6;background:transparent;font-family:"Cinzel",serif;font-size:.7rem;letter-spacing:.16em;text-decoration:none;cursor:pointer;border-radius:999px}
   .btn:hover{background:rgba(255,255,255,.15)}
   .form .btn{justify-self:center}
-  .form .names{display:grid;gap:.45rem}
-  .form .names input{margin-top:0}
-  .form [hidden]{display:none}
 
   @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition-duration:.01s!important}}
 </style>
@@ -350,11 +349,9 @@
       <h2>Confirme sua presença</h2>
       <p id="rsvpText"></p>
       <form class="form" id="rsvpForm">
-        <div><label for="fName">Seu nome</label><input id="fName" required placeholder="Nome e sobrenome"></div>
-        <div><label for="fGo">Presença</label>
-          <select id="fGo"><option value="sim">Sim, estarei lá!</option><option value="nao">Infelizmente não poderei ir</option></select></div>
-        <div id="qtyWrap"><label for="fQty">Quantas pessoas vão?</label><select id="fQty"></select></div>
-        <div id="namesWrap"><label>Nome de cada convidado</label><div class="names" id="fNames"></div></div>
+        <p class="rsvp-para" id="rsvpPara" hidden></p>
+        <div id="nameWrap"><label for="fName">Seu nome</label><input id="fName" required placeholder="Nome e sobrenome"></div>
+        <div><label for="fQty">Quantas pessoas vão?</label><select id="fQty"></select></div>
         <button class="btn" type="submit" id="rsvpBtn">Confirmar presença</button>
         <p class="rsvp-ok" id="rsvpOk">Obrigado! Sua resposta foi registrada. 💚</p>
       </form>
@@ -737,50 +734,27 @@ document.addEventListener("click",e=>{
   if(a==="manual")openModal("m-manual");
   if(a==="rsvp")openModal("m-rsvp");
 });
-/* quantidade de pessoas (caixa seletora) + uma caixa de nome para cada pessoa */
+/* quantidade de pessoas (0 = não poderão ir) */
 function setMaxPessoas(max){
-  const sel=$("fQty"),atual=+sel.value||1;
-  sel.innerHTML=Array.from({length:max},(_,i)=>`<option value="${i+1}">${i+1} ${i?"pessoas":"pessoa"}</option>`).join("");
-  sel.value=Math.min(atual,max);montarNomes();
+  $("fQty").innerHTML=Array.from({length:max},(_,i)=>`<option value="${i+1}">${i+1} ${i?"pessoas":"pessoa"}</option>`).join("")+
+    `<option value="0">Infelizmente não poderemos ir</option>`;
 }
-function montarNomes(){
-  const box=$("fNames"),n=+$("fQty").value||1,ant=[...box.querySelectorAll("input")].map(i=>i.value);
-  box.innerHTML="";
-  for(let i=0;i<n;i++){
-    const inp=document.createElement("input");
-    inp.required=$("fGo").value==="sim";inp.maxLength=120;inp.autocomplete="off";
-    inp.placeholder=i?`Nome do ${i+1}º convidado`:"Seu nome (1º convidado)";
-    inp.setAttribute("aria-label",`Nome do convidado ${i+1}`);
-    inp.value=ant[i]!==undefined?ant[i]:(i===0?$("fName").value:"");
-    if(i===0)inp.addEventListener("input",()=>inp.dataset.mexido="1");
-    box.appendChild(inp);
-  }
-}
-function mostrarPessoas(){
-  const vai=$("fGo").value==="sim";
-  $("qtyWrap").hidden=$("namesWrap").hidden=!vai;
-  $("fNames").querySelectorAll("input").forEach(i=>i.required=vai);
-}
-$("fQty").addEventListener("change",montarNomes);
-$("fGo").addEventListener("change",mostrarPessoas);
-$("fName").addEventListener("input",()=>{const p=$("fNames").querySelector("input");if(p&&!p.dataset.mexido)p.value=$("fName").value});
 setMaxPessoas(10);
 
 /* confirmação de presença: grava no site (aparece em /configuracoes) e, se houver número, abre o WhatsApp */
 $("rsvpForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const nome=$("fName").value.trim(), go=$("fGo").value, qtd=go==="sim"?+$("fQty").value:0;
-  const nomes=go==="sim"?[...$("fNames").querySelectorAll("input")].map(i=>i.value.trim()):[];
+  const nome=$("fName").value.trim(), qtd=+$("fQty").value, go=qtd>0?"sim":"nao";
   const btn=$("rsvpBtn");btn.disabled=true;btn.textContent="Enviando...";
   let ok=false;
   try{
     const r=await fetch("/api/rsvp",{method:"POST",headers:{"content-type":"application/json"},
-      body:JSON.stringify({nome,presenca:go,pessoas:qtd,nomes,convidado:GUEST_ID})});
+      body:JSON.stringify({nome,presenca:go,pessoas:qtd,convidado:GUEST_ID})});
     ok=r.ok;
   }catch(_){}
   const temWhats=/^\d{12,13}$/.test(CONFIG.whatsapp)&&!/^550+$/.test(CONFIG.whatsapp);
   if(temWhats||!ok){
-    const msg=`Olá! Aqui é ${nome}.\nCasamento Ícaro & Renatta (${$("detDate").textContent}): ${go==="sim"?"Sim, estarei lá!":"Infelizmente não poderei ir"}${go==="sim"?`\nPessoas: ${qtd}\n${nomes.map((n,i)=>`${i+1}. ${n}`).join("\n")}`:""}`;
+    const msg=`Olá! Aqui é ${nome}.\nCasamento Ícaro & Renatta (${$("detDate").textContent}): ${go==="sim"?"Sim, estarei lá!":"Infelizmente não poderei ir"}${qtd?`\nPessoas: ${qtd}`:""}`;
     if(temWhats)window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank");
   }
   btn.disabled=false;btn.textContent="Confirmar presença";
@@ -799,8 +773,9 @@ async function loadRemote(){
     document.querySelectorAll("#detPlace").forEach(el=>el.textContent="Local: "+CONFIG.local)}
   if(guest&&guest.nome){
     $("paraNome").textContent=guest.nome;$("para").hidden=false;
-    $("fName").value=guest.nome;
-    const n=Math.min(20,guest.pessoas||1);setMaxPessoas(n);$("fQty").value=n;montarNomes();
+    $("fName").value=guest.nome;$("nameWrap").hidden=true;
+    $("rsvpPara").textContent=guest.nome;$("rsvpPara").hidden=false;
+    const n=Math.min(20,guest.pessoas||1);setMaxPessoas(n);$("fQty").value=n;
   }
 }
 (document.fonts?document.fonts.ready:Promise.resolve()).then(loadRemote).then(()=>{paintAll();initBook();ui()});
