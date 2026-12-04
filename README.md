@@ -6,7 +6,7 @@ Convite no formato **livro**: envelope com selo dourado → páginas que viram (
 
 O layout se adapta sozinho: no **celular** mostra uma página por vez em tela cheia; no **computador** (tela larga, ≥ 900 px) vira um livro aberto com duas páginas lado a lado.
 
-Abra `index.html` e altere o bloco `CONFIG` no início do `<script>`. As ilustrações são desenhadas pelo próprio código; para usar aquarelas próprias, coloque as imagens na pasta e preencha `CONFIG.imagens`.
+Abra `index.html` e altere o bloco `CONFIG` no início do `<script>`. As ilustrações são aquarelas na pasta `img/` (definidas em `CONFIG.imagens`); se uma ficar vazia, o código desenha uma ilustração no lugar.
 
 Dica: personalize o envelope por convidado com `?para=Família%20Silva` no fim do link.
 
