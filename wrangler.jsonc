@@ -1,0 +1,8 @@
+{
+  // Site estático do convite servido pelo Cloudflare Workers
+  "name": "icaro-e-renata",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "."
+  }
+}
