@@ -1,5 +1,5 @@
 # Icaro-e-Renata
-Convite de casamento ÍCARO E RENATA
+Convite de casamento ÍCARO E RENATTA
 
 ## Como editar
 Convite no formato **livro**: envelope com selo dourado → páginas que viram (Save the Date, dados do casamento, menu interativo com localização, agenda, presentes, dress code, manual do convidado e confirmação via WhatsApp) → "Esperamos por você".

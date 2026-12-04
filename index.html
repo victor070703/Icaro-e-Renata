@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
-<title>Ícaro &amp; Renata · Convite de Casamento</title>
-<meta name="description" content="Convite de casamento de Ícaro e Renata">
-<meta property="og:title" content="Ícaro & Renata · Convite de Casamento">
+<title>Ícaro &amp; Renatta · Convite de Casamento</title>
+<meta name="description" content="Convite de casamento de Ícaro e Renatta">
+<meta property="og:title" content="Ícaro & Renatta · Convite de Casamento">
 <meta property="og:description" content="Toque no selo para abrir o convite.">
 <meta name="theme-color" content="#f4efe6">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -216,7 +216,7 @@
     <div class="content">
       <div class="mono"><span>I</span><span>R</span></div>
       <div class="caps">Convidamos você para o nosso casamento</div>
-      <div class="script">Ícaro e Renata</div>
+      <div class="script">Ícaro e Renatta</div>
     </div>
   </section>
 
@@ -237,7 +237,7 @@
     <div class="content">
       <div class="mono"><span>I</span><span>R</span></div>
       <div class="small" id="blessing"></div>
-      <div class="script names"><span>Ícaro</span><span class="e">e</span><span class="n2">Renata</span></div>
+      <div class="script names"><span>Ícaro</span><span class="e">e</span><span class="n2">Renatta</span></div>
       <div class="small">A realizar-se no dia</div>
       <hr>
       <div class="date" id="detDate"></div>
@@ -656,14 +656,14 @@ document.querySelectorAll(".ico").forEach(b=>b.addEventListener("click",()=>{
   const a=b.dataset.action;
   if(a==="local")window.open(CONFIG.mapa,"_blank");
   if(a==="presentes")window.open(CONFIG.listaPresentes,"_blank");
-  if(a==="agenda")window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Casamento Ícaro & Renata")+"&dates="+gcal(W)+"/"+gcal(new Date(+W+7*36e5))+"&location="+encodeURIComponent(CONFIG.local+", "+CONFIG.endereco),"_blank");
+  if(a==="agenda")window.open("https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Casamento Ícaro & Renatta")+"&dates="+gcal(W)+"/"+gcal(new Date(+W+7*36e5))+"&location="+encodeURIComponent(CONFIG.local+", "+CONFIG.endereco),"_blank");
   if(a==="traje")openModal("m-traje");
   if(a==="manual")openModal("m-manual");
   if(a==="rsvp")openModal("m-rsvp");
 }));
 $("rsvpForm").addEventListener("submit",e=>{
   e.preventDefault();
-  const msg=`Olá! Aqui é ${$("fName").value.trim()}.\nCasamento Ícaro & Renata (${$("detDate").textContent}): ${$("fGo").value}\nPessoas: ${$("fQty").value}`;
+  const msg=`Olá! Aqui é ${$("fName").value.trim()}.\nCasamento Ícaro & Renatta (${$("detDate").textContent}): ${$("fGo").value}\nPessoas: ${$("fQty").value}`;
   window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank");
 });
 
