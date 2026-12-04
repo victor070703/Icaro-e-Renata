@@ -9,4 +9,9 @@ Abra `index.html` e altere o bloco `CONFIG` no início do `<script>`. As ilustra
 Dica: personalize o envelope por convidado com `?para=Família%20Silva` no fim do link.
 
 ## Como publicar
-Ative o GitHub Pages (Settings → Pages → branch principal, pasta raiz) e compartilhe o link gerado.
+O repositório está ligado ao Cloudflare Workers: cada merge na `main` publica o site (configuração em `wrangler.jsonc`; arquivos que não vão para o site ficam listados em `.assetsignore`).
+
+Alternativa: GitHub Pages (Settings → Pages → branch `main`, pasta raiz).
+
+## Créditos
+Efeito de página virando: [StPageFlip](https://github.com/Nodlik/StPageFlip) (licença MIT), incluído em `js/page-flip.browser.js`.
