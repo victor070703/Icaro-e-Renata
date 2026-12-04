@@ -134,9 +134,9 @@ export default {
     let path = url.pathname;
     try { path = decodeURIComponent(path); } catch {}
 
-    // aceita o endereço com acento: /configurações -> /configuracoes
-    if (/^\/configura[cç][oõ]es\/?$/i.test(path) && path !== "/configuracoes") {
-      return Response.redirect(new URL("/configuracoes", url).toString(), 301);
+    // aceita variações de maiúsculas e barra final: /ConfigDosNoivos/ -> /configdosnoivos
+    if (/^\/configdosnoivos\/?$/i.test(path) && path !== "/configdosnoivos") {
+      return Response.redirect(new URL("/configdosnoivos", url).toString(), 301);
     }
     if (path.startsWith("/api/")) {
       if (!env.DATA) return json({ erro: "armazenamento (KV) não configurado" }, 503);

@@ -13,7 +13,7 @@
     { "binding": "DATA" }
   ],
   "vars": {
-    // Senha provisória da página /configuracoes
+    // Hash SHA-256 da senha da página /configdosnoivos
     "ADMIN_PASSWORD_HASH": "72b34ec194e6c7e76d9023027a31a1f871f8386ad5de277d9280ff603384ac42"
   },
   // Necessário para as prévias de pull requests (npx wrangler preview)

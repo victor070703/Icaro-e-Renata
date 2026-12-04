@@ -741,7 +741,7 @@ function setMaxPessoas(max){
 }
 setMaxPessoas(10);
 
-/* confirmação de presença: grava no site (aparece em /configuracoes) e, se houver número, abre o WhatsApp */
+/* confirmação de presença: grava no site (aparece em /configdosnoivos) e, se houver número, abre o WhatsApp */
 $("rsvpForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const nome=$("fName").value.trim(), qtd=+$("fQty").value, go=qtd>0?"sim":"nao";
@@ -763,7 +763,7 @@ $("rsvpForm").addEventListener("submit",async e=>{
 });
 
 /* pinta após carregar as fontes; repinta ao redimensionar */
-/* dados configurados pelos noivos em /configuracoes (se o site estiver sem API, usa o CONFIG acima) */
+/* dados configurados pelos noivos em /configdosnoivos (se o site estiver sem API, usa o CONFIG acima) */
 const GUEST_ID=new URLSearchParams(location.search).get("c");
 const getJSON=(u)=>Promise.race([fetch(u).then(r=>r.ok?r.json():null),new Promise(r=>setTimeout(()=>r(null),2500))]).catch(()=>null);
 async function loadRemote(){
