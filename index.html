@@ -8,6 +8,7 @@
 <meta property="og:title" content="Ícaro & Renatta · Convite de Casamento">
 <meta property="og:description" content="Toque no selo para abrir o convite.">
 <meta name="theme-color" content="#f4efe6">
+<link rel="preload" as="image" href="img/arco-coracao.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Cinzel:wght@400;500&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
@@ -37,6 +38,19 @@
   }
   @media (min-width:520px){ #stage{height:min(100dvh,900px);border-radius:14px;box-shadow:0 30px 80px rgba(0,0,0,.45)} }
   #book{position:absolute;inset:0}
+
+  /* ---------- COMPUTADOR: livro aberto com duas páginas ---------- */
+  html.desktop,html.desktop body{background:radial-gradient(ellipse at 50% 45%,#f3eee4 0%,#ddd5c4 65%,#cbc1ad 100%)}
+  body.desktop #stage{max-width:none;max-height:none;border-radius:0;box-shadow:none;background:transparent;overflow:visible}
+  body.desktop #stage{transition:transform 1s cubic-bezier(.45,.05,.25,1)}
+  body.desktop #stage.closed{transform:translateX(-25%)}   /* livro fechado fica centralizado */
+  body.desktop #envelope{left:50%;box-shadow:0 20px 50px rgba(60,45,20,.3)}
+  body.desktop .page{box-shadow:inset 0 0 0 1px rgba(90,80,60,.06)}
+  body.desktop .modal{position:fixed}
+  body.desktop .modal .panel{max-width:470px}
+  body.desktop .hint{bottom:-2.4rem;right:50%;transform:translateX(50%);animation:none;background:rgba(60,64,40,.45)}
+  body.desktop .dots{bottom:-1rem}
+  body.desktop #music{position:fixed}
   .page{overflow:hidden;background:var(--paper)}
   .page .scene{position:absolute;inset:0;background:var(--paper) center/cover no-repeat}
   canvas.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
@@ -59,12 +73,13 @@
 
   /* página 2 – save the date */
   .p-save .content{justify-content:center;padding-top:28%;color:#fff;text-shadow:0 2px 14px rgba(40,50,20,.55)}
+  .p-save .shade{position:absolute;inset:0;background:radial-gradient(ellipse 75% 34% at 50% 60%,rgba(28,42,22,.62),rgba(28,42,22,.25) 60%,rgba(28,42,22,0) 85%)}
   .p-save .big{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(4.4rem,22vw,6.4rem);line-height:.82;letter-spacing:.02em}
   .p-save .the{font-family:"Mrs Saint Delafield",cursive;font-size:clamp(4.4rem,21vw,6rem);line-height:.45;margin:.02em 0 .12em;text-shadow:0 2px 8px rgba(30,40,15,.8)}
   .p-save .when{font-family:"Cinzel",serif;font-size:clamp(1rem,4.8vw,1.35rem);letter-spacing:.12em;margin-top:1.1rem}
 
   /* página 3 – detalhes */
-  .p-details .content{justify-content:center;gap:.2rem}
+  .p-details .content{justify-content:center;gap:.2rem;padding-bottom:16%}
   .p-details .mono{font-size:clamp(3.4rem,16vw,4.6rem);margin-bottom:.4rem}
   .p-details .small{font-family:"Cinzel",serif;font-size:clamp(.66rem,3vw,.82rem);letter-spacing:.08em;color:var(--soft)}
   .p-details .names{font-size:clamp(3.4rem,16vw,4.8rem);color:#4b463e;margin:.6rem 0 .2rem}
@@ -212,6 +227,7 @@
   <!-- PÁGINA 2 · SAVE THE DATE -->
   <section class="page p-save" data-scene="heart">
     <div class="scene"></div>
+    <div class="shade"></div>
     <div class="content">
       <div class="big">SAVE</div>
       <div class="the">the</div>
@@ -348,7 +364,12 @@ const CONFIG = {
   confirmarAte: "13 de outubro de 2027",
   musica: "",                                    // ex.: "musica.mp3" (coloque o arquivo na pasta)
   // Opcional: imagens próprias (aquarelas) no lugar das ilustrações desenhadas pelo código
-  imagens: { heart: "", garden: "", garden2: "", olive: "" },
+  imagens: {
+    heart:   "img/arco-coracao.jpg",    // capa, Save the Date e página final
+    garden:  "img/mesa-paisagem.jpg",   // página do convite
+    garden2: "img/pergola-jardim.jpg",  // menu interativo
+    olive:   "img/papel-oliveira.jpg"   // dados do casamento
+  },
   manual: [
     ["check","Confirme sua presença"], ["phone","Deixe seu celular no silencioso"],
     ["clock","Não se atrase, seja pontual"], ["cake","Aguarde a liberação da mesa de doces"],
@@ -564,7 +585,7 @@ function paintOlive(ctx,w,h,R){
 }
 
 function paint(canvas,kind){
-  const r=$("stage").getBoundingClientRect(), dpr=Math.min(2,window.devicePixelRatio||1);
+  const r={width:PW,height:PH}, dpr=Math.min(2,window.devicePixelRatio||1);
   const w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
   if(!w||!h)return;
   canvas.width=w;canvas.height=h;
@@ -578,7 +599,9 @@ function paint(canvas,kind){
 /* as páginas do livro recebem a ilustração como imagem de fundo (o livro clona as páginas) */
 const sceneURL={};
 function paintAll(){
-  const env=document.querySelector("#envelope canvas");paint(env,"heart");
+  const env=document.querySelector("#envelope canvas");
+  if(CONFIG.imagens.heart){env.style.display="none";$("envelope").style.background=`#e9e2d4 url("${CONFIG.imagens.heart}") center/cover no-repeat`}
+  else paint(env,"heart");
   document.querySelectorAll(".page[data-scene]").forEach(pg=>{
     const kind=pg.dataset.scene;
     if(!sceneURL[kind]){
@@ -601,27 +624,52 @@ function paintAll(){
   $("emboss").innerHTML=s;
 })();
 
+/* ---------- LAYOUT: celular (1 página) ou computador (livro aberto, 2 páginas) ---------- */
+const MQ=matchMedia("(min-width: 900px) and (min-aspect-ratio: 1/1)");
+const DESKTOP=MQ.matches;
+let PW,PH;
+(function layout(){
+  const st=$("stage");
+  if(DESKTOP){
+    const ratio=.62;                       // largura/altura de cada página
+    PH=Math.round(Math.min(innerHeight*.86,920));PW=Math.round(PH*ratio);
+    if(PW*2>innerWidth*.94){PW=Math.floor(innerWidth*.47);PH=Math.round(PW/ratio)}
+    st.style.width=PW*2+"px";st.style.height=PH+"px";
+    document.documentElement.classList.add("desktop");document.body.classList.add("desktop");
+    $("hint").textContent="Clique ou arraste a página ›";
+  }else{
+    const r=st.getBoundingClientRect();PW=Math.round(r.width);PH=Math.round(r.height);
+  }
+})();
+/* ao trocar entre celular e computador (ou redimensionar no computador), recarrega o layout */
+MQ.addEventListener("change",()=>location.reload());
+
 /* ---------- LIVRO (virada de página realista com StPageFlip) ---------- */
 const NPAGES=document.querySelectorAll("#book .page").length;
 let cur=0, opened=false, pf=null;
 $("dots").innerHTML=Array.from({length:NPAGES},()=>"<i></i>").join("");
 function ui(){
-  [...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===cur));
-  $("hint").classList.toggle("show",opened&&cur<NPAGES-1);
+  [...$("dots").children].forEach((d,i)=>d.classList.toggle("on",i===cur||(DESKTOP&&cur>0&&i===cur+1)));
+  $("hint").classList.toggle("show",opened&&cur<NPAGES-(DESKTOP?2:1));
   $("dots").classList.toggle("show",opened);
+  if(DESKTOP)$("stage").classList.toggle("closed",cur===0);
 }
 function initBook(){
-  const r=$("stage").getBoundingClientRect();
   pf=new St.PageFlip($("book"),{
-    width:Math.round(r.width),height:Math.round(r.height),size:"stretch",
-    minWidth:240,maxWidth:1000,minHeight:360,maxHeight:2000,
-    usePortrait:true,showCover:false,autoSize:true,
+    ...(DESKTOP
+      /* computador: livro aberto; a capa abre sozinha à direita e depois as páginas viram em pares */
+      ?{width:PW,height:PH,size:"fixed",usePortrait:false,showCover:true}
+      /* celular: uma página por vez ocupando a tela */
+      :{width:PW,height:PH,size:"stretch",minWidth:240,maxWidth:1000,minHeight:360,maxHeight:2000,usePortrait:true,showCover:false}),
+    autoSize:true,
     drawShadow:true,maxShadowOpacity:.55,flippingTime:1100,
     mobileScrollSupport:false,swipeDistance:20,showPageCorners:true,
     flipThreshold:.15 /* basta arrastar 15% da largura para a página virar */
   });
   pf.loadFromHTML(document.querySelectorAll("#book .page"));
   pf.on("flip",e=>{cur=e.data;ui()});
+  /* no computador, o livro desliza para o centro assim que a capa começa a abrir */
+  pf.on("changeState",e=>{if(DESKTOP&&cur===0&&(e.data==="flipping"||e.data==="user_fold"))$("stage").classList.remove("closed")});
 }
 /* toque em botões dentro da página não vira a página */
 ["mousedown","touchstart"].forEach(t=>$("book").addEventListener(t,e=>{
@@ -635,7 +683,7 @@ $("book").addEventListener("touchend",e=>{
   if(Date.now()-q.t>240||Math.hypot(t.clientX-q.x,t.clientY-q.y)>10)return;
   if(e.target.closest("button,a,input,select"))return;
   const r=$("stage").getBoundingClientRect();
-  go(t.clientX-r.left<r.width*.3?-1:1);
+  go(t.clientX-r.left<r.width*(DESKTOP?.5:.3)?-1:1);
 });
 function go(dir){if(opened&&pf)dir>0?pf.flipNext("bottom"):pf.flipPrev("bottom")}
 function restart(){if(pf){pf.turnToPage(0);cur=0;ui()}}
@@ -678,7 +726,11 @@ $("rsvpForm").addEventListener("submit",e=>{
 
 /* pinta após carregar as fontes; repinta ao redimensionar */
 (document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{paintAll();initBook();ui()});
-let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>paint(document.querySelector("#envelope canvas"),"heart"),200)});
+let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{
+  if(DESKTOP){location.reload();return}   // no computador o livro tem tamanho fixo: recalcula
+  const r=$("stage").getBoundingClientRect();PW=Math.round(r.width);PH=Math.round(r.height);
+  if(!CONFIG.imagens.heart)paint(document.querySelector("#envelope canvas"),"heart");
+},300)});
 ui();
 </script>
 </body>
