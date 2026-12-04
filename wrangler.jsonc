@@ -4,5 +4,7 @@
   "compatibility_date": "2026-12-01",
   "assets": {
     "directory": "."
-  }
+  },
+  // Necessário para as prévias de pull requests (npx wrangler preview)
+  "previews": {}
 }
