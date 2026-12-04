@@ -49,7 +49,11 @@
   body.desktop .modal{position:fixed}
   body.desktop .modal .panel{max-width:470px}
   body.desktop .hint{bottom:-2.4rem;right:50%;transform:translateX(50%);animation:none;background:rgba(60,64,40,.45)}
-  body.desktop .dots{bottom:-1rem}
+  body.desktop .dots{bottom:-1rem;transition:left 1s cubic-bezier(.45,.05,.25,1)}
+  body.desktop .hint{transition:right 1s cubic-bezier(.45,.05,.25,1),opacity .5s}
+  /* livro fechado: só a metade direita aparece, então centraliza dica e bolinhas nela */
+  body.desktop #stage.closed .hint{right:25%}
+  body.desktop #stage.closed .dots{left:50%}
   body.desktop #music{position:fixed}
   .page{overflow:hidden;background:var(--paper)}
   .page .scene{position:absolute;inset:0;background:var(--paper) center/cover no-repeat}
@@ -154,6 +158,15 @@
     clip-path:polygon(8% 0,100% 0,100% 100%,8% 100%,0 50%);transition:opacity .3s;
   }
   #envelope.open .tag{opacity:0}
+  .para{
+    position:absolute;left:50%;bottom:7%;transform:translateX(-50%);z-index:3;text-align:center;
+    background:rgba(251,249,245,.9);padding:.5rem 1.4rem .6rem;box-shadow:0 3px 10px rgba(0,0,0,.15);
+    color:#5b564d;white-space:nowrap;max-width:90%;transition:opacity .4s;
+  }
+  .para small{display:block;font-family:"Cinzel",serif;font-size:.58rem;letter-spacing:.2em;color:var(--soft)}
+  .para span{font-family:"Mrs Saint Delafield",cursive;font-size:2rem;line-height:1.1}
+  #envelope.open .para{opacity:0}
+  .rsvp-ok{font-size:1.2rem;margin-top:1rem;display:none}
   .tap-hand{position:absolute;left:calc(50% + 40px);top:calc(94% + 20px);font-size:1.4rem;z-index:2;animation:tap 1.6s ease-in-out infinite;opacity:.85}
   @keyframes tap{0%,100%{transform:translate(0,0)}50%{transform:translate(-6px,-6px)}}
   #envelope.open .tap-hand{opacity:0}
@@ -296,6 +309,7 @@
       <div class="tag">Clique aqui</div>
       <div class="tap-hand">👆</div>
     </div>
+    <div class="para" id="para" hidden><small>Convite para</small><span id="paraNome"></span></div>
   </div>
 
   <div class="hint" id="hint">Toque ou arraste a página ›</div>
@@ -335,9 +349,10 @@
       <form class="form" id="rsvpForm">
         <div><label for="fName">Seu nome</label><input id="fName" required placeholder="Nome e sobrenome"></div>
         <div><label for="fGo">Presença</label>
-          <select id="fGo"><option>Sim, estarei lá!</option><option>Infelizmente não poderei ir</option></select></div>
+          <select id="fGo"><option value="sim">Sim, estarei lá!</option><option value="nao">Infelizmente não poderei ir</option></select></div>
         <div><label for="fQty">Número de pessoas</label><input id="fQty" type="number" min="1" max="10" value="1"></div>
-        <button class="btn" type="submit">Enviar pelo WhatsApp</button>
+        <button class="btn" type="submit" id="rsvpBtn">Confirmar presença</button>
+        <p class="rsvp-ok" id="rsvpOk">Obrigado! Sua resposta foi registrada. 💚</p>
       </form>
     </div>
   </div>
@@ -718,14 +733,42 @@ document.addEventListener("click",e=>{
   if(a==="manual")openModal("m-manual");
   if(a==="rsvp")openModal("m-rsvp");
 });
-$("rsvpForm").addEventListener("submit",e=>{
+/* confirmação de presença: grava no site (aparece em /configuracoes) e, se houver número, abre o WhatsApp */
+$("rsvpForm").addEventListener("submit",async e=>{
   e.preventDefault();
-  const msg=`Olá! Aqui é ${$("fName").value.trim()}.\nCasamento Ícaro & Renatta (${$("detDate").textContent}): ${$("fGo").value}\nPessoas: ${$("fQty").value}`;
-  window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank");
+  const nome=$("fName").value.trim(), go=$("fGo").value, qtd=$("fQty").value;
+  const btn=$("rsvpBtn");btn.disabled=true;btn.textContent="Enviando...";
+  let ok=false;
+  try{
+    const r=await fetch("/api/rsvp",{method:"POST",headers:{"content-type":"application/json"},
+      body:JSON.stringify({nome,presenca:go,pessoas:qtd,convidado:GUEST_ID})});
+    ok=r.ok;
+  }catch(_){}
+  const temWhats=/^\d{12,13}$/.test(CONFIG.whatsapp)&&!/^550+$/.test(CONFIG.whatsapp);
+  if(temWhats||!ok){
+    const msg=`Olá! Aqui é ${nome}.\nCasamento Ícaro & Renatta (${$("detDate").textContent}): ${go==="sim"?"Sim, estarei lá!":"Infelizmente não poderei ir"}\nPessoas: ${qtd}`;
+    if(temWhats)window.open(`https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(msg)}`,"_blank");
+  }
+  btn.disabled=false;btn.textContent="Confirmar presença";
+  if(ok||temWhats){$("rsvpOk").style.display="block";$("rsvpForm").querySelectorAll("input,select").forEach(i=>i.disabled=true);btn.style.display="none"}
+  else alert("Não foi possível enviar agora. Tente novamente em instantes.");
 });
 
 /* pinta após carregar as fontes; repinta ao redimensionar */
-(document.fonts?document.fonts.ready:Promise.resolve()).then(()=>{paintAll();initBook();ui()});
+/* dados configurados pelos noivos em /configuracoes (se o site estiver sem API, usa o CONFIG acima) */
+const GUEST_ID=new URLSearchParams(location.search).get("c");
+const getJSON=(u)=>Promise.race([fetch(u).then(r=>r.ok?r.json():null),new Promise(r=>setTimeout(()=>r(null),2500))]).catch(()=>null);
+async function loadRemote(){
+  if(location.protocol==="file:")return;
+  const [cfg,guest]=await Promise.all([getJSON("/api/config"),GUEST_ID?getJSON("/api/guest/"+encodeURIComponent(GUEST_ID)):null]);
+  if(cfg){for(const k of ["local","endereco","mapa"])if(cfg[k])CONFIG[k]=cfg[k];
+    document.querySelectorAll("#detPlace").forEach(el=>el.textContent="Local: "+CONFIG.local)}
+  if(guest&&guest.nome){
+    $("paraNome").textContent=guest.nome;$("para").hidden=false;
+    $("fName").value=guest.nome;$("fQty").value=guest.pessoas||1;$("fQty").max=Math.max(10,guest.pessoas||1);
+  }
+}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(loadRemote).then(()=>{paintAll();initBook();ui()});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{
   if(DESKTOP){location.reload();return}   // no computador o livro tem tamanho fixo: recalcula
   const r=$("stage").getBoundingClientRect();PW=Math.round(r.width);PH=Math.round(r.height);

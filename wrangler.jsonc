@@ -1,9 +1,20 @@
 {
-  // Site estático do convite servido pelo Cloudflare Workers
+  // Convite servido pelo Cloudflare Workers: arquivos do site + API em src/worker.js
   "name": "icaro-e-renata",
+  "main": "src/worker.js",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "."
+    "directory": ".",
+    "binding": "ASSETS"
+  },
+  // Armazenamento dos dados dos noivos (local, convidados, confirmações).
+  // Sem "id": o Wrangler cria o namespace automaticamente no primeiro deploy.
+  "kv_namespaces": [
+    { "binding": "DATA" }
+  ],
+  "vars": {
+    // Senha provisória da página /configuracoes
+    "ADMIN_PASSWORD": "123456"
   },
   // Necessário para as prévias de pull requests (npx wrangler preview)
   "previews": {}
