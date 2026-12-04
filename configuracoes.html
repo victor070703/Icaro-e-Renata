@@ -176,13 +176,12 @@ function render(){
   // confirmações
   const nomeConv=id=>{const g=DATA.guests.find(x=>x.id===id);return g?g.nome:"—"};
   if(!DATA.rsvps.length){$("rsvps").innerHTML=`<tr><td class="empty">Nenhuma confirmação ainda.</td></tr>`}
-  else $("rsvps").innerHTML=`<thead><tr><th>Data</th><th>Nome</th><th>Resposta</th><th>Pessoas</th><th>Nomes confirmados</th><th>Convite</th><th></th></tr></thead><tbody>`+
+  else $("rsvps").innerHTML=`<thead><tr><th>Data</th><th>Nome</th><th>Resposta</th><th>Pessoas</th><th>Convite</th><th></th></tr></thead><tbody>`+
     [...DATA.rsvps].reverse().map(r=>`<tr>
       <td data-l="DATA">${new Date(r.quando).toLocaleString("pt-BR",{dateStyle:"short",timeStyle:"short"})}</td>
       <td data-l="NOME">${esc(r.nome)}</td>
       <td data-l="RESPOSTA">${r.presenca==="sim"?'<span class="tag sim">VAI</span>':'<span class="tag nao">NÃO VAI</span>'}</td>
       <td class="n" data-l="PESSOAS">${r.presenca==="sim"?r.pessoas:"—"}</td>
-      <td data-l="NOMES">${r.nomes&&r.nomes.length?r.nomes.map(esc).join("<br>"):"—"}</td>
       <td data-l="CONVITE">${esc(nomeConv(r.convidado))}</td>
       <td><div class="tools"><button class="danger" data-delr="${r.id}">Excluir</button></div></td></tr>`).join("")+`</tbody>`;
 }
@@ -249,8 +248,8 @@ $("csv").onclick=()=>{
   const q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
   const linhas=[["Convite","Pessoas convidadas","Resposta","Pessoas confirmadas","Link"]];
   DATA.guests.forEach(g=>{const r=respostaDe(g);linhas.push([g.nome,g.pessoas,r?(r.presenca==="sim"?"Vai":"Não vai"):"Aguardando",r&&r.presenca==="sim"?r.pessoas:"",linkConvidado(g)])});
-  linhas.push([]);linhas.push(["Confirmações","Data","Resposta","Pessoas","Convite","Nomes confirmados"]);
-  DATA.rsvps.forEach(r=>{const c=DATA.guests.find(x=>x.id===r.convidado);linhas.push([r.nome,new Date(r.quando).toLocaleString("pt-BR"),r.presenca==="sim"?"Vai":"Não vai",r.pessoas,c?c.nome:"",(r.nomes||[]).join(", ")])});
+  linhas.push([]);linhas.push(["Confirmações","Data","Resposta","Pessoas","Convite"]);
+  DATA.rsvps.forEach(r=>{const c=DATA.guests.find(x=>x.id===r.convidado);linhas.push([r.nome,new Date(r.quando).toLocaleString("pt-BR"),r.presenca==="sim"?"Vai":"Não vai",r.pessoas,c?c.nome:""])});
   const blob=new Blob(["﻿"+linhas.map(l=>l.map(q).join(";")).join("\n")],{type:"text/csv;charset=utf-8"});
   const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="convidados-icaro-renatta.csv";a.click();
 };

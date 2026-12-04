@@ -4,7 +4,7 @@
  * Dados guardados no KV (binding DATA):
  *   "config"  -> { local, endereco, mapa }        (local da festa)
  *   "guests"  -> [{ id, nome, pessoas, criado }]  (convidados com link próprio)
- *   "rsvps"   -> [{ id, convidado, nome, presenca, pessoas, nomes[], quando }]
+ *   "rsvps"   -> [{ id, convidado, nome, presenca, pessoas, quando }]
  *
  * Rotas públicas:  GET /api/config · GET /api/guest/:id · POST /api/rsvp
  * Rotas dos noivos (cabeçalho x-senha = ADMIN_PASSWORD):
@@ -60,15 +60,11 @@ async function api(req, env, path) {
     if (!nome) return json({ erro: "informe o nome" }, 400);
     const guests = await load(env, "guests", []);
     const convidado = guests.some((x) => x.id === b.convidado) ? b.convidado : null;
-    const presenca = b.presenca === "nao" ? "nao" : "sim";
-    const pessoas = int(b.pessoas, 0, 20, 1);
-    // nome de cada pessoa confirmada (só quando vai)
-    const nomes = presenca === "sim" && Array.isArray(b.nomes)
-      ? b.nomes.slice(0, pessoas).map((n) => str(n, 120)).filter(Boolean)
-      : [];
     const rsvps = await load(env, "rsvps", []);
     rsvps.push({
-      id: newId(), convidado, nome, presenca, pessoas, nomes,
+      id: newId(), convidado, nome,
+      presenca: b.presenca === "nao" ? "nao" : "sim",
+      pessoas: int(b.pessoas, 0, 20, 1),
       mensagem: str(b.mensagem, 500),
       quando: new Date().toISOString(),
     });
