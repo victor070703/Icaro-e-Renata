@@ -15,5 +15,14 @@ O repositório está ligado ao Cloudflare Workers: cada merge na `main` publica 
 
 Alternativa: GitHub Pages (Settings → Pages → branch `main`, pasta raiz).
 
+
+## Configurações dos noivos
+Acesse **/configuracoes** (ou /configurações) com a senha definida em `wrangler.jsonc` → `vars.ADMIN_PASSWORD` (provisória: `123456`). Lá dá para:
+- editar o **local da festa** (nome, endereço e link do mapa) — o convite passa a mostrar esses dados;
+- cadastrar **convidados**: cada um ganha um link próprio (`/?c=...`) com o nome no envelope e a confirmação já preenchida;
+- ver as **confirmações de presença** e baixar a lista em CSV.
+
+Os dados ficam no Cloudflare KV (binding `DATA`, criado automaticamente no deploy) e a API está em `src/worker.js`.
+
 ## Créditos
 Efeito de página virando: [StPageFlip](https://github.com/Nodlik/StPageFlip) (licença MIT), incluído em `js/page-flip.browser.js`, com um ajuste local: a opção `flipThreshold` define quanto é preciso arrastar para a página virar (padrão da biblioteca: metade da página).
