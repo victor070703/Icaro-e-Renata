@@ -14,4 +14,4 @@ O repositório está ligado ao Cloudflare Workers: cada merge na `main` publica 
 Alternativa: GitHub Pages (Settings → Pages → branch `main`, pasta raiz).
 
 ## Créditos
-Efeito de página virando: [StPageFlip](https://github.com/Nodlik/StPageFlip) (licença MIT), incluído em `js/page-flip.browser.js`.
+Efeito de página virando: [StPageFlip](https://github.com/Nodlik/StPageFlip) (licença MIT), incluído em `js/page-flip.browser.js`, com um ajuste local: a opção `flipThreshold` define quanto é preciso arrastar para a página virar (padrão da biblioteca: metade da página).

@@ -616,7 +616,8 @@ function initBook(){
     minWidth:240,maxWidth:1000,minHeight:360,maxHeight:2000,
     usePortrait:true,showCover:false,autoSize:true,
     drawShadow:true,maxShadowOpacity:.55,flippingTime:1100,
-    mobileScrollSupport:false,swipeDistance:25,showPageCorners:true
+    mobileScrollSupport:false,swipeDistance:20,showPageCorners:true,
+    flipThreshold:.15 /* basta arrastar 15% da largura para a página virar */
   });
   pf.loadFromHTML(document.querySelectorAll("#book .page"));
   pf.on("flip",e=>{cur=e.data;ui()});
