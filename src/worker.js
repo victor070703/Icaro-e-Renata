@@ -7,7 +7,8 @@
  *   "rsvps"   -> [{ id, convidado, nome, presenca, pessoas, quando }]
  *
  * Rotas públicas:  GET /api/config · GET /api/guest/:id · POST /api/rsvp
- * Rotas dos noivos (cabeçalho x-senha = ADMIN_PASSWORD):
+ * Rotas dos noivos (cabeçalho x-senha; conferido pelo hash SHA-256 em ADMIN_PASSWORD_HASH,
+ *   ou por um segredo ADMIN_PASSWORD do Cloudflare, se existir):
  *   GET /api/admin · PUT /api/admin/config · POST /api/admin/guests · DELETE /api/admin/guests/:id
  *   DELETE /api/admin/rsvps/:id
  */
@@ -30,6 +31,16 @@ async function load(env, key, fallback) {
   return v ?? fallback;
 }
 const save = (env, key, value) => env.DATA.put(key, JSON.stringify(value));
+
+async function sha256(text) {
+  const d = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return [...new Uint8Array(d)].map((b) => b.toString(16).padStart(2, "0")).join("");
+}
+async function senhaOk(env, senha) {
+  if (!senha) return false;
+  if (env.ADMIN_PASSWORD) return sameSecret(senha, env.ADMIN_PASSWORD);
+  return sameSecret(await sha256(senha), (env.ADMIN_PASSWORD_HASH || "").toLowerCase());
+}
 
 function sameSecret(a, b) {
   if (typeof a !== "string" || typeof b !== "string" || a.length !== b.length) return false;
@@ -74,7 +85,7 @@ async function api(req, env, path) {
 
   /* ---------- área dos noivos ---------- */
   if (path.startsWith("/api/admin")) {
-    if (!sameSecret(req.headers.get("x-senha") || "", env.ADMIN_PASSWORD || "")) {
+    if (!(await senhaOk(env, req.headers.get("x-senha") || ""))) {
       return json({ erro: "senha incorreta" }, 401);
     }
     if (path === "/api/admin" && method === "GET") {
@@ -123,9 +134,9 @@ export default {
     let path = url.pathname;
     try { path = decodeURIComponent(path); } catch {}
 
-    // aceita o endereço com acento: /configurações -> /configuracoes
-    if (/^\/configura[cç][oõ]es\/?$/i.test(path) && path !== "/configuracoes") {
-      return Response.redirect(new URL("/configuracoes", url).toString(), 301);
+    // aceita variações de maiúsculas e barra final: /ConfigDosNoivos/ -> /configdosnoivos
+    if (/^\/configdosnoivos\/?$/i.test(path) && path !== "/configdosnoivos") {
+      return Response.redirect(new URL("/configdosnoivos", url).toString(), 301);
     }
     if (path.startsWith("/api/")) {
       if (!env.DATA) return json({ erro: "armazenamento (KV) não configurado" }, 503);

@@ -11,7 +11,7 @@
 <link rel="preload" as="image" href="img/arco-coracao.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Cinzel:wght@400;500&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Cinzel:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
 <style>
   :root{
     --cream:#f4efe6;
@@ -76,19 +76,21 @@
   .p-invite .haze{position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(250,247,241,.85),rgba(250,247,241,.55) 60%,rgba(250,247,241,0))}
 
   /* página 2 – save the date */
-  .p-save .content{justify-content:center;padding-top:28%;color:#fff;text-shadow:0 2px 14px rgba(40,50,20,.55)}
-  .p-save .shade{position:absolute;inset:0;background:radial-gradient(ellipse 75% 34% at 50% 60%,rgba(28,42,22,.62),rgba(28,42,22,.25) 60%,rgba(28,42,22,0) 85%)}
-  .p-save .big{font-family:"Cormorant Garamond",serif;font-weight:300;font-size:clamp(4.4rem,22vw,6.4rem);line-height:.82;letter-spacing:.02em}
+  .p-save .content{justify-content:center;padding-top:28%;color:#fff;text-shadow:0 2px 4px rgba(20,28,12,.55),0 2px 18px rgba(20,28,12,.7)}
+  .p-save .shade{position:absolute;inset:0;background:radial-gradient(ellipse 80% 38% at 50% 60%,rgba(22,34,18,.6),rgba(22,34,18,.3) 65%,rgba(22,34,18,0) 90%),linear-gradient(rgba(22,32,16,.22),rgba(22,32,16,.32))}
+  .p-save .big{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(4.4rem,22vw,6.4rem);line-height:.82;letter-spacing:.02em}
   .p-save .the{font-family:"Mrs Saint Delafield",cursive;font-size:clamp(4.4rem,21vw,6rem);line-height:.45;margin:.02em 0 .12em;text-shadow:0 2px 8px rgba(30,40,15,.8)}
-  .p-save .when{font-family:"Cinzel",serif;font-size:clamp(1rem,4.8vw,1.35rem);letter-spacing:.12em;margin-top:1.1rem}
+  .p-save .when{font-family:"Cinzel",serif;font-weight:600;font-size:clamp(1rem,4.8vw,1.35rem);letter-spacing:.12em;margin-top:1.1rem}
 
   /* página 3 – detalhes */
-  .p-details .content{justify-content:center;gap:.2rem;padding-bottom:16%}
-  .p-details .mono{font-size:clamp(3.4rem,16vw,4.6rem);margin-bottom:.4rem}
+  /* texto centralizado na faixa livre entre os ramos (canto superior esquerdo e inferior direito) */
+  .p-details .content{justify-content:center;gap:.15rem;inset:19% 0 18%;padding:0 12%;z-index:1}
+  .p-details .content::before{content:"";position:absolute;inset:-6% 4%;z-index:-1;pointer-events:none;
+    background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(251,248,240,.92) 0%,rgba(251,248,240,.75) 55%,rgba(251,248,240,0) 100%)}
+  .p-details .mono{font-size:clamp(2.4rem,11vw,3.2rem);margin-bottom:.5rem}
   .p-details .small{font-family:"Cinzel",serif;font-size:clamp(.66rem,3vw,.82rem);letter-spacing:.08em;color:var(--soft)}
-  .p-details .names{font-size:clamp(3.4rem,16vw,4.8rem);color:#4b463e;margin:.6rem 0 .2rem}
-  .p-details .names .e{display:block;font-size:.55em;margin:-.1em 0 -.25em -2.5em}
-  .p-details .names .n2{display:block;margin-left:1.2em}
+  .p-details .names{font-size:clamp(3rem,14vw,4.2rem);line-height:.95;color:#4b463e;margin:1rem 0 .6rem;display:flex;flex-direction:column;align-items:center}
+  .p-details .names .e{font-size:.5em;line-height:.8;margin:.05em 0}
   .p-details hr{width:70%;border:0;border-top:1px solid rgba(74,70,63,.35);margin:.55rem auto}
   .p-details .date{font-family:"Cormorant Garamond",serif;font-size:clamp(1.8rem,8.5vw,2.4rem);letter-spacing:.06em}
   .p-details .day{font-family:"Cinzel",serif;font-size:clamp(.85rem,4vw,1.05rem);letter-spacing:.06em}
@@ -127,7 +129,7 @@
   #envelope .veil{position:absolute;inset:0;background:linear-gradient(rgba(244,240,234,.95) 0%,rgba(244,240,234,.75) 30%,rgba(244,240,234,.15) 55%,rgba(244,240,234,0) 70%);transition:opacity 1s ease .4s}
   #envelope.open .veil{opacity:0}
   .flap{
-    position:absolute;left:-2%;right:-2%;top:0;height:50%;
+    position:absolute;left:0;right:0;top:0;height:50%;
     transform-origin:top center;transition:transform 1.1s cubic-bezier(.5,0,.2,1);
     filter:drop-shadow(0 6px 10px rgba(60,50,40,.22));
   }
@@ -741,7 +743,7 @@ function setMaxPessoas(max){
 }
 setMaxPessoas(10);
 
-/* confirmação de presença: grava no site (aparece em /configuracoes) e, se houver número, abre o WhatsApp */
+/* confirmação de presença: grava no site (aparece em /configdosnoivos) e, se houver número, abre o WhatsApp */
 $("rsvpForm").addEventListener("submit",async e=>{
   e.preventDefault();
   const nome=$("fName").value.trim(), qtd=+$("fQty").value, go=qtd>0?"sim":"nao";
@@ -763,7 +765,7 @@ $("rsvpForm").addEventListener("submit",async e=>{
 });
 
 /* pinta após carregar as fontes; repinta ao redimensionar */
-/* dados configurados pelos noivos em /configuracoes (se o site estiver sem API, usa o CONFIG acima) */
+/* dados configurados pelos noivos em /configdosnoivos (se o site estiver sem API, usa o CONFIG acima) */
 const GUEST_ID=new URLSearchParams(location.search).get("c");
 const getJSON=(u)=>Promise.race([fetch(u).then(r=>r.ok?r.json():null),new Promise(r=>setTimeout(()=>r(null),2500))]).catch(()=>null);
 async function loadRemote(){
