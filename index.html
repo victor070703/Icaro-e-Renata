@@ -213,8 +213,8 @@
   .modal p{font-size:1.15rem;line-height:1.45;margin:.6rem 0}
   .modal .caps{font-size:.85rem;letter-spacing:.1em}
   .modal .close{position:absolute;right:.6rem;top:.5rem;background:none;border:0;color:#f5f1e6;font-size:1.6rem;cursor:pointer;line-height:1;padding:.3rem .5rem}
-  .swatches{display:flex;justify-content:center;gap:.6rem;margin-top:1rem}
-  .swatches span{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.6)}
+  .swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:1rem}
+  .swatches span{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(0,0,0,.15)}
   .manual{display:grid;grid-template-columns:1fr 1fr;gap:1rem .8rem;text-align:left;margin-top:.4rem}
   .manual div:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}   /* número ímpar: o último fica no meio */
   .manual div{display:flex;align-items:center;gap:.55rem;font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.04em;line-height:1.25}
@@ -378,8 +378,9 @@ const CONFIG = {
   mapa: "https://maps.google.com/?q=Endereço",   // link do Google Maps / Waze
   listaPresentes: "https://exemplo.com/lista",
   traje: "Esporte fino",
-  trajeTexto: "Evite o uso da cor verde-oliva, pois é a paleta das madrinhas. O branco e os tons muito claros são de uso exclusivo da noiva.",
-  paleta: ["#5f6a3c", "#8b9a5b", "#c9a24e", "#e8dcc4"],
+  trajeTexto: "Para os convidados, a paleta é de tons pastéis, como as cores abaixo. O branco é de uso exclusivo da noiva.",
+  // tons pastéis sugeridos aos convidados: rosa, pêssego, amarelo-manteiga, menta, azul-bebê e lavanda
+  paleta: ["#f4c9c9", "#f6d6bd", "#f3e7b5", "#cfe6d4", "#c6dbec", "#dacdeb"],
   whatsapp: "5500000000000",                     // DDI + DDD + número, só dígitos
   confirmarAte: "13 de outubro de 2027",
   musica: "",                                    // ex.: "musica.mp3" (coloque o arquivo na pasta)
