@@ -11,7 +11,7 @@
 <link rel="preload" as="image" href="img/arco-coracao.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Cinzel:wght@400;500;600&family=Mrs+Saint+Delafield&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300&family=Cinzel:wght@400;500;600&family=Mrs+Saint+Delafield&family=Pinyon+Script&display=swap" rel="stylesheet">
 <style>
   :root{
     --cream:#f4efe6;
@@ -91,7 +91,8 @@
   .p-details .content>*{flex-shrink:0}   /* nada encolhe nem se sobrepõe em telas baixas */
   .p-details .mono-img{width:clamp(96px,32%,150px);margin-bottom:.2rem}
   .p-details .small{font-family:"Cinzel",serif;font-size:clamp(.66rem,3vw,.82rem);letter-spacing:.08em;color:var(--soft)}
-  .p-details .names{font-size:clamp(3rem,14vw,4.2rem);line-height:.95;color:#4b463e;margin:1rem 0 .6rem;display:flex;flex-direction:column;align-items:center}
+  /* nomes em Pinyon Script (parecida com a Violetta, que é paga) */
+  .p-details .names{font-family:"Pinyon Script",cursive;font-size:clamp(2.6rem,12.5vw,3.7rem);line-height:1.1;color:#4b463e;margin:1rem 0 .6rem;display:flex;flex-direction:column;align-items:center}
   .p-details .names .e{font-size:.5em;line-height:.8;margin:.05em 0}
   .p-details hr{width:70%;border:0;border-top:1px solid rgba(74,70,63,.35);margin:.55rem auto}
   .p-details .date{font-family:"Cormorant Garamond",serif;font-size:clamp(1.8rem,8.5vw,2.4rem);letter-spacing:.06em}
@@ -212,9 +213,10 @@
   .modal p{font-size:1.15rem;line-height:1.45;margin:.6rem 0}
   .modal .caps{font-size:.85rem;letter-spacing:.1em}
   .modal .close{position:absolute;right:.6rem;top:.5rem;background:none;border:0;color:#f5f1e6;font-size:1.6rem;cursor:pointer;line-height:1;padding:.3rem .5rem}
-  .swatches{display:flex;justify-content:center;gap:.6rem;margin-top:1rem}
-  .swatches span{width:28px;height:28px;border-radius:50%;border:1px solid rgba(255,255,255,.6)}
+  .swatches{display:flex;flex-wrap:wrap;justify-content:center;gap:.6rem;margin-top:1rem}
+  .swatches span{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.85);box-shadow:0 2px 6px rgba(0,0,0,.15)}
   .manual{display:grid;grid-template-columns:1fr 1fr;gap:1rem .8rem;text-align:left;margin-top:.4rem}
+  .manual div:last-child:nth-child(odd){grid-column:1/-1;justify-self:center}   /* número ímpar: o último fica no meio */
   .manual div{display:flex;align-items:center;gap:.55rem;font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.04em;line-height:1.25}
   .manual svg{flex:0 0 30px;width:30px;height:30px;stroke:#f5f1e6;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
   .form{display:grid;gap:.8rem;text-align:left;margin-top:1rem}
@@ -370,14 +372,15 @@
    EDITE AQUI AS INFORMAÇÕES DO CASAMENTO
    ========================================================= */
 const CONFIG = {
-  dataHora: "2027-11-13T17:00:00-03:00",        // data e hora (horário de Brasília)
+  dataHora: "2027-11-13T16:30:00-03:00",        // data e hora (horário de Brasília)
   local: "Nome do Local",                        // ex.: "Castelo de Itaipava"
   endereco: "Endereço completo, Cidade - UF",
   mapa: "https://maps.google.com/?q=Endereço",   // link do Google Maps / Waze
   listaPresentes: "https://exemplo.com/lista",
   traje: "Esporte fino",
-  trajeTexto: "Evite o uso da cor verde-oliva, pois é a paleta das madrinhas. O branco e os tons muito claros são de uso exclusivo da noiva.",
-  paleta: ["#5f6a3c", "#8b9a5b", "#c9a24e", "#e8dcc4"],
+  trajeTexto: "Para os convidados, a paleta é de tons pastéis, como as cores abaixo. O branco é de uso exclusivo da noiva.",
+  // tons pastéis sugeridos aos convidados: rosa, pêssego, amarelo-manteiga, menta, azul-bebê e lavanda
+  paleta: ["#f4c9c9", "#f6d6bd", "#f3e7b5", "#cfe6d4", "#c6dbec", "#dacdeb"],
   whatsapp: "5500000000000",                     // DDI + DDD + número, só dígitos
   confirmarAte: "13 de outubro de 2027",
   musica: "",                                    // ex.: "musica.mp3" (coloque o arquivo na pasta)
@@ -390,8 +393,8 @@ const CONFIG = {
   },
   manual: [
     ["check","Confirme sua presença"], ["phone","Deixe seu celular no silencioso"],
-    ["clock","Não se atrase, seja pontual"], ["cake","Aguarde a liberação da mesa de doces"],
-    ["dress","Branco é a cor da noiva"], ["camera","Não atrapalhe os fotógrafos"],
+    ["clock","Não se atrase, seja pontual"], ["dress","Branco é a cor da noiva"],
+    ["camera","Não atrapalhe os fotógrafos"],
     ["chat","Não faça comentários negativos"], ["wave","Não saia sem se despedir dos noivos"],
     ["church","Participe da cerimônia"], ["party","Aproveite muito a festa!"]
   ]
