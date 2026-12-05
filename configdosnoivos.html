@@ -102,6 +102,19 @@
       </div>
     </form>
 
+    <!-- PRESENTES -->
+    <form class="card" id="presentesForm">
+      <h2>Lista de presentes</h2>
+      <label for="presentes">Link da lista de presentes</label>
+      <input id="presentes" maxlength="600" placeholder="https://...">
+      <p class="hint">Enquanto este campo estiver vazio, o botão “Presentes” fica escondido no convite. Quando salvar um link, ele aparece sozinho.</p>
+      <div class="actions">
+        <button type="submit">Salvar link</button>
+        <button type="button" class="ghost" id="testarPresentes">Testar link</button>
+        <span class="msg" id="presentesMsg"></span>
+      </div>
+    </form>
+
     <!-- CONVIDADOS -->
     <section class="card">
       <h2>Convidados</h2>
@@ -149,6 +162,7 @@ function respostaDe(g){ // última resposta ligada a esse convidado
 function render(){
   const c=DATA.config||{};
   $("local").value=c.local||"";$("endereco").value=c.endereco||"";$("mapa").value=c.mapa||"";
+  $("presentes").value=c.presentes||"";
 
   // resumo
   const convidadas=DATA.guests.reduce((s,g)=>s+(g.pessoas||1),0);
@@ -204,6 +218,14 @@ $("localForm").addEventListener("submit",async e=>{
     DATA.config=j.config;flash("localMsg","Local salvo! Já aparece no convite.")}
   catch(err){flash("localMsg",err.message,true)}
 });
+/* lista de presentes */
+$("presentesForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  try{const j=await api("/api/admin/config",{method:"PUT",body:JSON.stringify({presentes:$("presentes").value})});
+    DATA.config=j.config;flash("presentesMsg",j.config.presentes?"Link salvo! O botão “Presentes” já aparece no convite.":"Link removido — o botão fica escondido.")}
+  catch(err){flash("presentesMsg",err.message,true)}
+});
+$("testarPresentes").onclick=()=>{const u=$("presentes").value.trim();if(/^https?:\/\//.test(u))window.open(u,"_blank");else flash("presentesMsg","Cole um link que comece com https://",true)};
 $("gerarMapa").onclick=()=>{
   const q=[$("local").value,$("endereco").value].filter(Boolean).join(", ");
   if(!q)return flash("localMsg","Preencha o nome ou o endereço primeiro.",true);
