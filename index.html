@@ -87,7 +87,8 @@
   .p-details .content{justify-content:center;gap:.15rem;inset:19% 0 18%;padding:0 12%;z-index:1}
   .p-details .content::before{content:"";position:absolute;inset:-6% 4%;z-index:-1;pointer-events:none;
     background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(251,248,240,.92) 0%,rgba(251,248,240,.75) 55%,rgba(251,248,240,0) 100%)}
-  .p-details .mono{font-size:clamp(2.4rem,11vw,3.2rem);margin-bottom:.5rem}
+  .p-details .content>*{flex-shrink:0}   /* nada encolhe nem se sobrepõe em telas baixas */
+  .p-details .mono{font-size:clamp(2.4rem,11vw,3.2rem);margin-bottom:.9rem}
   .p-details .small{font-family:"Cinzel",serif;font-size:clamp(.66rem,3vw,.82rem);letter-spacing:.08em;color:var(--soft)}
   .p-details .names{font-size:clamp(3rem,14vw,4.2rem);line-height:.95;color:#4b463e;margin:1rem 0 .6rem;display:flex;flex-direction:column;align-items:center}
   .p-details .names .e{font-size:.5em;line-height:.8;margin:.05em 0}
@@ -258,7 +259,6 @@
     <div class="scene"></div>
     <div class="content">
       <div class="mono"><span>I</span><span>R</span></div>
-      <div class="small" id="blessing"></div>
       <div class="script names"><span>Ícaro</span><span class="e">e</span><span class="n2">Renatta</span></div>
       <div class="small">A realizar-se no dia</div>
       <hr>
@@ -370,7 +370,6 @@
    ========================================================= */
 const CONFIG = {
   dataHora: "2027-11-13T17:00:00-03:00",        // data e hora (horário de Brasília)
-  bencao: "Com a bênção de seus pais...",
   local: "Nome do Local",                        // ex.: "Castelo de Itaipava"
   endereco: "Endereço completo, Cidade - UF",
   mapa: "https://maps.google.com/?q=Endereço",   // link do Google Maps / Waze
@@ -408,7 +407,6 @@ const SP = Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America
 const D = {d:+SP.day, m:+SP.month-1, y:+SP.year, h:(+SP.hour)%24, min:+SP.minute, wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(SP.weekday)};
 
 $("saveDate").textContent = `${pad(D.d)} . ${MES[D.m].toUpperCase()} . ${D.y}`;
-$("blessing").textContent = CONFIG.bencao;
 $("detDate").textContent = `${pad(D.d)} | ${pad(D.m+1)} | ${D.y}`;
 $("detDay").textContent = `${DIA[D.wd]}, às ${D.h}:${pad(D.min)}`;
 $("detPlace").textContent = "Local: " + CONFIG.local;
