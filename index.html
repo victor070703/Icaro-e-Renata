@@ -108,7 +108,9 @@
   .p-menu .panel{width:100%;padding:1.6rem 1rem 1.8rem}
   .p-menu .caps{font-size:.72rem;letter-spacing:.18em;opacity:.9}
   .p-menu .script{font-size:clamp(2.8rem,13vw,3.6rem);margin:.1rem 0 1rem;color:#fff}
-  .icons{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem .6rem}
+  .icons{display:flex;flex-wrap:wrap;justify-content:center;row-gap:1.1rem}   /* linha incompleta fica centralizada */
+  .icons .ico{flex:0 0 33.333%}
+  .icons .ico[hidden]{display:none}
   .ico{display:flex;flex-direction:column;align-items:center;gap:.4rem;background:none;border:0;color:inherit;cursor:pointer;font:inherit}
   .ico .ring{
     width:62px;height:62px;border-radius:50%;border:1.3px solid rgba(245,241,230,.85);
@@ -376,7 +378,7 @@ const CONFIG = {
   local: "Nome do Local",                        // ex.: "Castelo de Itaipava"
   endereco: "Endereço completo, Cidade - UF",
   mapa: "https://maps.google.com/?q=Endereço",   // link do Google Maps / Waze
-  listaPresentes: "https://exemplo.com/lista",
+  listaPresentes: "",                            // link da lista (ou salve em /configdosnoivos); vazio = botão escondido
   traje: "Esporte fino",
   trajeTexto: "Para os convidados, a paleta é de tons pastéis, como as cores abaixo. O branco é de uso exclusivo da noiva.",
   // tons pastéis sugeridos aos convidados: rosa, pêssego, amarelo-manteiga, menta, azul-bebê e lavanda
@@ -774,6 +776,7 @@ async function loadRemote(){
   if(location.protocol==="file:")return;
   const [cfg,guest]=await Promise.all([getJSON("/api/config"),GUEST_ID?getJSON("/api/guest/"+encodeURIComponent(GUEST_ID)):null]);
   if(cfg){for(const k of ["local","endereco","mapa"])if(cfg[k])CONFIG[k]=cfg[k];
+    if(cfg.presentes)CONFIG.listaPresentes=cfg.presentes;
     document.querySelectorAll("#detPlace").forEach(el=>el.textContent="Local: "+CONFIG.local)}
   if(guest&&guest.nome){
     $("paraNome").textContent=guest.nome;$("para").hidden=false;
@@ -782,7 +785,12 @@ async function loadRemote(){
     const n=Math.min(20,guest.pessoas||1);setMaxPessoas(n);$("fQty").value=n;
   }
 }
-(document.fonts?document.fonts.ready:Promise.resolve()).then(loadRemote).then(()=>{paintAll();initBook();ui()});
+/* botão "Presentes" só aparece quando há um link (antes de montar o livro, que copia as páginas) */
+function aplicarPresentes(){
+  const tem=/^https?:\/\//i.test(CONFIG.listaPresentes||"");
+  document.querySelectorAll('[data-action="presentes"]').forEach(b=>b.hidden=!tem);
+}
+(document.fonts?document.fonts.ready:Promise.resolve()).then(loadRemote).then(()=>{aplicarPresentes();paintAll();initBook();ui()});
 let rt;window.addEventListener("resize",()=>{clearTimeout(rt);rt=setTimeout(()=>{
   if(DESKTOP){location.reload();return}   // no computador o livro tem tamanho fixo: recalcula
   const r=$("stage").getBoundingClientRect();PW=Math.round(r.width);PH=Math.round(r.height);

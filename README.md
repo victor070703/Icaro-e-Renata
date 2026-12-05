@@ -19,6 +19,7 @@ Alternativa: GitHub Pages (Settings → Pages → branch `main`, pasta raiz).
 ## Configurações dos noivos
 Acesse **/configdosnoivos** com a senha dos noivos. O `wrangler.jsonc` guarda só o hash SHA-256 dela (`vars.ADMIN_PASSWORD_HASH`); para trocar, gere o hash com `echo -n NOVASENHA | sha256sum`. Se preferir, crie um segredo `ADMIN_PASSWORD` no Cloudflare (Settings → Variables and Secrets), que tem prioridade. Lá dá para:
 - editar o **local da festa** (nome, endereço e link do mapa) — o convite passa a mostrar esses dados;
+- colar o **link da lista de presentes** — sem link, o botão “Presentes” fica escondido no convite;
 - cadastrar **convidados**: cada um ganha um link próprio (`/?c=...`) com o nome no envelope e a confirmação já preenchida;
 - ver as **confirmações de presença** e baixar a lista em CSV.
 

@@ -2,7 +2,7 @@
  * Worker do convite: serve os arquivos do site e uma pequena API.
  *
  * Dados guardados no KV (binding DATA):
- *   "config"  -> { local, endereco, mapa }        (local da festa)
+ *   "config"  -> { local, endereco, mapa, presentes }  (local da festa e link da lista de presentes)
  *   "guests"  -> [{ id, nome, pessoas, criado }]  (convidados com link próprio)
  *   "rsvps"   -> [{ id, convidado, nome, presenca, pessoas, quando }]
  *
@@ -96,9 +96,15 @@ async function api(req, env, path) {
     }
     if (path === "/api/admin/config" && method === "PUT") {
       const b = await body(req);
-      const mapa = str(b.mapa, 600);
-      if (mapa && !/^https?:\/\//i.test(mapa)) return json({ erro: "o link do mapa deve começar com https://" }, 400);
-      const config = { local: str(b.local, 120), endereco: str(b.endereco, 240), mapa };
+      const config = await load(env, "config", {});   // só troca os campos enviados
+      for (const k of ["mapa", "presentes"]) {
+        if (k in b && str(b[k], 600) && !/^https?:\/\//i.test(str(b[k], 600)))
+          return json({ erro: `o link ${k === "mapa" ? "do mapa" : "da lista de presentes"} deve começar com https://` }, 400);
+      }
+      if ("local" in b) config.local = str(b.local, 120);
+      if ("endereco" in b) config.endereco = str(b.endereco, 240);
+      if ("mapa" in b) config.mapa = str(b.mapa, 600);
+      if ("presentes" in b) config.presentes = str(b.presentes, 600);
       await save(env, "config", config);
       return json({ ok: true, config });
     }
