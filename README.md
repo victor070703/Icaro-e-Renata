@@ -26,4 +26,4 @@ Acesse **/configdosnoivos** com a senha dos noivos. O `wrangler.jsonc` guarda s�
 Os dados ficam no Cloudflare KV (binding `DATA`, criado automaticamente no deploy) e a API está em `src/worker.js`.
 
 ## Créditos
-Efeito de página virando: [StPageFlip](https://github.com/Nodlik/StPageFlip) (licença MIT), incluído em `js/page-flip.browser.js`, com um ajuste local: a opção `flipThreshold` define quanto é preciso arrastar para a página virar (padrão da biblioteca: metade da página).
+Efeito de página virando: [StPageFlip](https://github.com/Nodlik/StPageFlip) (licença MIT), incluído em `js/page-flip.browser.js`, com ajustes locais: a opção `flipThreshold` define quanto é preciso arrastar para a página virar (padrão da biblioteca: metade da página), e ao puxar pela lateral (fora dos cantos) a dobra fica reta, como numa página de livro.
