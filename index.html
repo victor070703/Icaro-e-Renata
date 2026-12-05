@@ -69,11 +69,12 @@
   .script{font-family:"Mrs Saint Delafield",cursive;font-weight:400;line-height:.9}
 
   /* página 1 – convite */
-  .p-invite .content{justify-content:flex-start;padding-top:13%}
-  .p-invite .mono{font-size:clamp(3.6rem,17vw,5rem)}
-  .p-invite .caps{font-size:clamp(.72rem,3.2vw,.9rem);margin-top:1.2rem;color:#5b564d}
+  .p-invite .content{justify-content:flex-start;padding-top:7%}
+  .mono-img{display:block;height:auto;pointer-events:none;user-select:none}
+  .p-invite .mono-img{width:clamp(84px,min(32%,16vh),160px)}
+  .p-invite .caps{font-size:clamp(.72rem,3.2vw,.9rem);margin-top:.7rem;color:#5b564d}
   .p-invite .script{font-size:clamp(3.2rem,15vw,4.4rem);margin-top:.6rem;color:#4b463e}
-  .p-invite .haze{position:absolute;inset:0 0 50% 0;background:linear-gradient(rgba(250,247,241,.85),rgba(250,247,241,.55) 60%,rgba(250,247,241,0))}
+  .p-invite .haze{position:absolute;inset:0 0 42% 0;background:linear-gradient(rgba(250,247,241,.9),rgba(250,247,241,.75) 55%,rgba(250,247,241,0))}
 
   /* página 2 – save the date */
   .p-save .content{justify-content:center;padding-top:28%;color:#fff;text-shadow:0 2px 4px rgba(20,28,12,.55),0 2px 18px rgba(20,28,12,.7)}
@@ -87,7 +88,8 @@
   .p-details .content{justify-content:center;gap:.15rem;inset:19% 0 18%;padding:0 12%;z-index:1}
   .p-details .content::before{content:"";position:absolute;inset:-6% 4%;z-index:-1;pointer-events:none;
     background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(251,248,240,.92) 0%,rgba(251,248,240,.75) 55%,rgba(251,248,240,0) 100%)}
-  .p-details .mono{font-size:clamp(2.4rem,11vw,3.2rem);margin-bottom:.5rem}
+  .p-details .content>*{flex-shrink:0}   /* nada encolhe nem se sobrepõe em telas baixas */
+  .p-details .mono-img{width:clamp(96px,32%,150px);margin-bottom:.2rem}
   .p-details .small{font-family:"Cinzel",serif;font-size:clamp(.66rem,3vw,.82rem);letter-spacing:.08em;color:var(--soft)}
   .p-details .names{font-size:clamp(3rem,14vw,4.2rem);line-height:.95;color:#4b463e;margin:1rem 0 .6rem;display:flex;flex-direction:column;align-items:center}
   .p-details .names .e{font-size:.5em;line-height:.8;margin:.05em 0}
@@ -118,7 +120,7 @@
   /* página 5 – final */
   .p-final .content{justify-content:flex-end;padding-bottom:16%}
   .p-final .fade{position:absolute;inset:45% 0 0 0;background:linear-gradient(rgba(250,247,241,0),rgba(250,247,241,.92) 35%,var(--paper))}
-  .p-final .mono{font-size:clamp(3.4rem,16vw,4.6rem)}
+  .p-final .mono-img{width:clamp(110px,40%,180px)}
   .p-final .script{font-size:clamp(3rem,14vw,4rem);color:#5b564d;margin-top:.6rem}
   .p-final .again{margin-top:1.4rem;font-family:"Cinzel",serif;font-size:.62rem;letter-spacing:.2em;color:var(--soft);background:none;border:0;cursor:pointer}
 
@@ -235,7 +237,7 @@
     <div class="scene"></div>
     <div class="haze"></div>
     <div class="content">
-      <div class="mono"><span>I</span><span>R</span></div>
+      <img class="mono-img" src="img/monograma.png" alt="Monograma Ícaro e Renatta">
       <div class="caps">Convidamos você para o nosso casamento</div>
       <div class="script">Ícaro e Renatta</div>
     </div>
@@ -257,8 +259,7 @@
   <section class="page p-details" data-scene="olive">
     <div class="scene"></div>
     <div class="content">
-      <div class="mono"><span>I</span><span>R</span></div>
-      <div class="small" id="blessing"></div>
+      <img class="mono-img" src="img/monograma.png" alt="Monograma Ícaro e Renatta">
       <div class="script names"><span>Ícaro</span><span class="e">e</span><span class="n2">Renatta</span></div>
       <div class="small">A realizar-se no dia</div>
       <hr>
@@ -293,7 +294,7 @@
     <div class="scene"></div>
     <div class="fade"></div>
     <div class="content">
-      <div class="mono"><span>I</span><span>R</span></div>
+      <img class="mono-img" src="img/monograma.png" alt="Monograma Ícaro e Renatta">
       <div class="script">Esperamos por você</div>
       <button class="again">↺ Ver novamente</button>
     </div>
@@ -370,7 +371,6 @@
    ========================================================= */
 const CONFIG = {
   dataHora: "2027-11-13T17:00:00-03:00",        // data e hora (horário de Brasília)
-  bencao: "Com a bênção de seus pais...",
   local: "Nome do Local",                        // ex.: "Castelo de Itaipava"
   endereco: "Endereço completo, Cidade - UF",
   mapa: "https://maps.google.com/?q=Endereço",   // link do Google Maps / Waze
@@ -408,7 +408,6 @@ const SP = Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America
 const D = {d:+SP.day, m:+SP.month-1, y:+SP.year, h:(+SP.hour)%24, min:+SP.minute, wd:["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(SP.weekday)};
 
 $("saveDate").textContent = `${pad(D.d)} . ${MES[D.m].toUpperCase()} . ${D.y}`;
-$("blessing").textContent = CONFIG.bencao;
 $("detDate").textContent = `${pad(D.d)} | ${pad(D.m+1)} | ${D.y}`;
 $("detDay").textContent = `${DIA[D.wd]}, às ${D.h}:${pad(D.min)}`;
 $("detPlace").textContent = "Local: " + CONFIG.local;
